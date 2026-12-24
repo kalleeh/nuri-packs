@@ -8,28 +8,34 @@ lists packs in the parent dashboard, and downloads pages on demand —
 ## Layout
 
 ```
-manifest.json          index of all packs + per-file sha256 (integrity check)
+manifest.json                 index of all packs + per-file sha256 (integrity check)
 <packId>/
-  <slug>.heic          display image (what the child colors)
-  <slug>-wall.png      flood-fill wall mask (bold outlines → walls)
+  <packId>-<slug>.heic        display image (what the child colors)
+  <packId>-<slug>-wall.png    flood-fill wall mask, 512 px wide
 ```
 
-Each page's region seed points + names live inline in `manifest.json`.
+The pack's name is part of every file name because the app's own pictures win a
+name. Each page's parts, their names in three languages, their seed points and
+the colors "Learn Colors" asks for live inline in `manifest.json`.
 
 ## Adding / updating a pack
 
-1. Make clean line-art PNGs (bold **closed** black outlines, flat white
-   interiors, white background — see the app repo's
-   `ios-native/Tools/coloring-regen-plan.md`). Put them in a folder, one PNG
-   per page (`car.png`, `truck.png`, …).
-2. From the app repo, build the pack (generates HEIC + wall mask + seeds +
-   verifies fills + updates the manifest with fresh checksums):
-   ```
-   python3 ios-native/Tools/build-pack.py \
-     --pack cars --title-en "Cars" --title-sv "Bilar" --title-ko "자동차" \
-     --src /path/to/pngs --out /path/to/nuri-packs
-   ```
-3. Commit & push. The app picks up the new/updated pack on next Refresh.
+**Everything here except this file and `privacy.html` is generated** by the app
+repo, checked out beside this one. Do not edit a mask or the manifest by hand:
+the next build undoes it. In the app repo:
+
+1. Describe the drawing in `Tools/coloring-art.json`, make candidates, look at
+   every one, then `Tools/coloring-art.py install <pack>-<slug> <png>`.
+2. Mark its parts in `Tools/coloring-pack-parts.json`.
+3. `python3 Tools/build-coloring-pages.py <pack>-<slug>` writes the masks,
+   checksums and manifest here and raises the version of a pack that changed.
+4. `python3 Tools/verify-coloring-alignment.py <pack>-<slug>`, and look at the
+   captioned picture it makes.
+5. Commit & push here. Pushing is publishing: the app picks it up on the next
+   Refresh.
+
+A field added to the manifest must be optional, and `guidedTarget` stays:
+older builds of the app read the same file.
 
 ## Security model
 
