@@ -20,7 +20,7 @@ the colors "Learn Colors" asks for live inline in `manifest.json`.
 
 ## Adding / updating a pack
 
-**Everything here except this file and `privacy.html` is generated** by the app
+**Everything here except this file, `privacy.html` and `support.html` is generated** by the app
 repo, checked out beside this one. Do not edit a mask or the manifest by hand:
 the next build undoes it. In the app repo:
 
